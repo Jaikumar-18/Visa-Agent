@@ -1,5 +1,74 @@
 const { query, transaction } = require('../config/database');
 const { asyncHandler } = require('../middleware/errorHandler');
+const { sendNotificationEmail } = require('../services/emailService');
+
+// Helper function to send notification with email
+const sendNotificationWithEmail = async (employeeId, message, type = 'info') => {
+  // Insert notification in database
+  await query(
+    `INSERT INTO notifications (employee_id, message, type)
+     VALUES ($1, $2, $3)`,
+    [employeeId, message, type]
+  );
+
+  // Get employee email
+  const empResult = await query(
+    'SELECT email, first_name, last_name FROM employees WHERE id = $1',
+    [employeeId]
+  );
+
+  if (empResult.rows.length > 0) {
+    const employee = empResult.rows[0];
+    try {
+      await sendNotificationEmail(
+        employee.email,
+        'Visa Portal Notification',
+        `<p>Hello ${employee.first_name} ${employee.last_name},</p><p>${message}</p>`
+      );
+      console.log(`✅ Email notification sent to ${employee.email}`);
+    } catch (error) {
+      console.error(`⚠️ Failed to send email to ${employee.email}:`, error.message);
+      // Don't fail the request if email fails
+    }
+  }
+};
+
+// Helper function to send HR notification with email (only to HR who created the employee)
+const sendHRNotificationWithEmail = async (employeeId, message, type = 'info') => {
+  // Insert notification in database
+  await query(
+    `INSERT INTO hr_notifications (employee_id, message, type)
+     VALUES ($1, $2, $3)`,
+    [employeeId, message, type]
+  );
+
+  // Get the HR user who created this employee
+  const hrResult = await query(
+    `SELECT u.email, u.name 
+     FROM users u
+     INNER JOIN employees e ON e.created_by = u.id
+     WHERE e.id = $1 AND u.role = 'hr' AND u.is_active = true`,
+    [employeeId]
+  );
+
+  // Send email only to the HR who created this employee
+  if (hrResult.rows.length > 0) {
+    const hr = hrResult.rows[0];
+    try {
+      await sendNotificationEmail(
+        hr.email,
+        'Visa Portal - HR Notification',
+        `<p>Hello ${hr.name},</p><p>${message}</p>`
+      );
+      console.log(`✅ Email notification sent to HR: ${hr.email}`);
+    } catch (error) {
+      console.error(`⚠️ Failed to send email to HR ${hr.email}:`, error.message);
+      // Don't fail the request if email fails
+    }
+  } else {
+    console.log(`⚠️ No HR found for employee ${employeeId}`);
+  }
+};
 
 // ==================== PRE-ARRIVAL STAGE ====================
 
@@ -21,17 +90,17 @@ const submitDocuments = asyncHandler(async (req, res) => {
     [employeeId]
   );
 
-  // Notify HR
+  // Notify HR with email
   const empResult = await query(
     'SELECT first_name, last_name, job_title FROM employees WHERE id = $1',
     [employeeId]
   );
   const emp = empResult.rows[0];
 
-  await query(
-    `INSERT INTO hr_notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [employeeId, `${emp.first_name} ${emp.last_name} (${emp.job_title}) has uploaded documents for review.`, 'info']
+  await sendHRNotificationWithEmail(
+    employeeId,
+    `${emp.first_name} ${emp.last_name} (${emp.job_title}) has uploaded documents for review.`,
+    'info'
   );
 
   res.json({
@@ -57,16 +126,12 @@ const reviewDocuments = asyncHandler(async (req, res) => {
   const status = approved ? 'approved' : 'rejected';
   await query(`UPDATE employees SET status = $1 WHERE id = $2`, [status, id]);
 
-  // Notify employee
+  // Notify employee with email
   const message = approved
     ? 'Your documents have been approved by HR.'
     : 'Some documents need to be re-uploaded. Please check and upload again.';
 
-  await query(
-    `INSERT INTO notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, message, approved ? 'success' : 'warning']
-  );
+  await sendNotificationWithEmail(id, message, approved ? 'success' : 'warning');
 
   res.json({
     success: true,
@@ -130,12 +195,8 @@ const generateEntryPermit = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify employee
-  await query(
-    `INSERT INTO notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, 'Your entry permit is ready for download!', 'success']
-  );
+  // Notify employee with email
+  await sendNotificationWithEmail(id, 'Your entry permit is ready for download!', 'success');
 
   res.json({
     success: true,
@@ -183,17 +244,17 @@ const updateArrival = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify HR
+  // Notify HR with email
   const empResult = await query(
     'SELECT first_name, last_name, job_title FROM employees WHERE id = $1',
     [id]
   );
   const emp = empResult.rows[0];
 
-  await query(
-    `INSERT INTO hr_notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, `${emp.first_name} ${emp.last_name} (${emp.job_title}) has arrived in UAE. Medical appointment needs to be scheduled.`, 'info']
+  await sendHRNotificationWithEmail(
+    id,
+    `${emp.first_name} ${emp.last_name} (${emp.job_title}) has arrived in UAE. Medical appointment needs to be scheduled.`,
+    'info'
   );
 
   res.json({
@@ -224,11 +285,11 @@ const bookMedicalAppointment = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify employee
-  await query(
-    `INSERT INTO notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, `Medical appointment scheduled at ${center} on ${appointmentDate} at ${appointmentTime}`, 'info']
+  // Notify employee with email
+  await sendNotificationWithEmail(
+    id,
+    `Medical appointment scheduled at ${center} on ${appointmentDate} at ${appointmentTime}`,
+    'info'
   );
 
   res.json({
@@ -258,17 +319,17 @@ const uploadMedicalCertificate = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify HR
+  // Notify HR with email
   const empResult = await query(
     'SELECT first_name, last_name, job_title FROM employees WHERE id = $1',
     [id]
   );
   const emp = empResult.rows[0];
 
-  await query(
-    `INSERT INTO hr_notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, `${emp.first_name} ${emp.last_name} (${emp.job_title}) has uploaded medical certificate.`, 'success']
+  await sendHRNotificationWithEmail(
+    id,
+    `${emp.first_name} ${emp.last_name} (${emp.job_title}) has uploaded medical certificate.`,
+    'success'
   );
 
   res.json({
@@ -300,17 +361,17 @@ const confirmBiometric = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify HR
+  // Notify HR with email
   const empResult = await query(
     'SELECT first_name, last_name, job_title FROM employees WHERE id = $1',
     [id]
   );
   const emp = empResult.rows[0];
 
-  await query(
-    `INSERT INTO hr_notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, `${emp.first_name} ${emp.last_name} (${emp.job_title}) has confirmed biometric submission. Ready for residence visa processing.`, 'success']
+  await sendHRNotificationWithEmail(
+    id,
+    `${emp.first_name} ${emp.last_name} (${emp.job_title}) has confirmed biometric submission. Ready for residence visa processing.`,
+    'success'
   );
 
   res.json({
@@ -332,11 +393,11 @@ const submitResidenceVisa = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify employee
-  await query(
-    `INSERT INTO notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, 'Your Residence Visa and Emirates ID application has been submitted. Processing in progress.', 'info']
+  // Notify employee with email
+  await sendNotificationWithEmail(
+    id,
+    'Your Residence Visa and Emirates ID application has been submitted. Processing in progress.',
+    'info'
   );
 
   res.json({
@@ -387,11 +448,11 @@ const initiateContract = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify employee
-  await query(
-    `INSERT INTO notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, 'Your employment contract is ready for review and signature.', 'info']
+  // Notify employee with email
+  await sendNotificationWithEmail(
+    id,
+    'Your employment contract is ready for review and signature.',
+    'info'
   );
 
   res.json({
@@ -420,17 +481,17 @@ const signContract = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify HR
+  // Notify HR with email
   const empResult = await query(
     'SELECT first_name, last_name, job_title FROM employees WHERE id = $1',
     [id]
   );
   const emp = empResult.rows[0];
 
-  await query(
-    `INSERT INTO hr_notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, `${emp.first_name} ${emp.last_name} (${emp.job_title}) has signed the employment contract. Ready for MOHRE submission.`, 'success']
+  await sendHRNotificationWithEmail(
+    id,
+    `${emp.first_name} ${emp.last_name} (${emp.job_title}) has signed the employment contract. Ready for MOHRE submission.`,
+    'success'
   );
 
   res.json({
@@ -461,10 +522,10 @@ const submitToMOHRE = asyncHandler(async (req, res) => {
       [id]
     );
 
-    await query(
-      `INSERT INTO notifications (employee_id, message, type)
-       VALUES ($1, $2, $3)`,
-      [id, 'Your contract has been approved by MOHRE. Visa application will proceed.', 'success']
+    await sendNotificationWithEmail(
+      id,
+      'Your contract has been approved by MOHRE. Visa application will proceed.',
+      'success'
     );
   }, 3000);
 
@@ -497,10 +558,10 @@ const applyForVisa = asyncHandler(async (req, res) => {
       [id]
     );
 
-    await query(
-      `INSERT INTO notifications (employee_id, message, type)
-       VALUES ($1, $2, $3)`,
-      [id, 'Your residence visa and Emirates ID are ready! Please upload the stamped visa page.', 'success']
+    await sendNotificationWithEmail(
+      id,
+      'Your residence visa and Emirates ID are ready! Please upload the stamped visa page.',
+      'success'
     );
   }, 3000);
 
@@ -528,11 +589,11 @@ const uploadStampedVisa = asyncHandler(async (req, res) => {
     [id]
   );
 
-  // Notify employee
-  await query(
-    `INSERT INTO notifications (employee_id, message, type)
-     VALUES ($1, $2, $3)`,
-    [id, 'Congratulations! Your visa process is complete. Welcome to UAE!', 'success']
+  // Notify employee with email
+  await sendNotificationWithEmail(
+    id,
+    'Congratulations! Your visa process is complete. Welcome to UAE!',
+    'success'
   );
 
   res.json({

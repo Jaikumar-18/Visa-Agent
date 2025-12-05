@@ -1,0 +1,333 @@
+-- =====================================================
+-- Update Companies with Actual Company List
+-- =====================================================
+
+-- Clear existing sample companies
+DELETE FROM companies;
+
+-- Insert actual companies
+INSERT INTO companies (
+  company_name, 
+  establishment_card_number, 
+  labor_contract_number,
+  trade_license_number,
+  company_email,
+  company_phone,
+  company_address,
+  po_box,
+  city,
+  emirate
+) VALUES 
+-- Geepas Group Companies
+(
+  'Geepas',
+  'EST-GP-001',
+  'LC-GP-2025-001',
+  'TL-GP-789001',
+  'info@geepas.com',
+  '+971 4 234 5001',
+  'Geepas Building, Dubai Investment Park',
+  'P.O. Box 61801',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Nesto',
+  'EST-NS-002',
+  'LC-NS-2025-002',
+  'TL-NS-789002',
+  'info@nesto.ae',
+  '+971 4 234 5002',
+  'Nesto Hypermarket, Al Quoz',
+  'P.O. Box 61802',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Royalford',
+  'EST-RF-003',
+  'LC-RF-2025-003',
+  'TL-RF-789003',
+  'info@royalford.com',
+  '+971 4 234 5003',
+  'Royalford Building, Dubai Investment Park',
+  'P.O. Box 61803',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Olsenmark',
+  'EST-OM-004',
+  'LC-OM-2025-004',
+  'TL-OM-789004',
+  'info@olsenmark.com',
+  '+971 4 234 5004',
+  'Olsenmark Building, Dubai Investment Park',
+  'P.O. Box 61804',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Younglife',
+  'EST-YL-005',
+  'LC-YL-2025-005',
+  'TL-YL-789005',
+  'info@younglife.ae',
+  '+971 4 234 5005',
+  'Younglife Store, Dubai Mall',
+  'P.O. Box 61805',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Parajohn',
+  'EST-PJ-006',
+  'LC-PJ-2025-006',
+  'TL-PJ-789006',
+  'info@parajohn.com',
+  '+971 4 234 5006',
+  'Parajohn Building, Dubai Investment Park',
+  'P.O. Box 61806',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Krypton',
+  'EST-KR-007',
+  'LC-KR-2025-007',
+  'TL-KR-789007',
+  'info@krypton.ae',
+  '+971 4 234 5007',
+  'Krypton Building, Dubai Investment Park',
+  'P.O. Box 61807',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Babyplus',
+  'EST-BP-008',
+  'LC-BP-2025-008',
+  'TL-BP-789008',
+  'info@babyplus.ae',
+  '+971 4 234 5008',
+  'Babyplus Store, Dubai Mall',
+  'P.O. Box 61808',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Wigme',
+  'EST-WM-009',
+  'LC-WM-2025-009',
+  'TL-WM-789009',
+  'info@wigme.com',
+  '+971 4 234 5009',
+  'Wigme Office, Dubai Internet City',
+  'P.O. Box 61809',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Geepas.com',
+  'EST-GC-010',
+  'LC-GC-2025-010',
+  'TL-GC-789010',
+  'info@geepas.com',
+  '+971 4 234 5010',
+  'Geepas E-commerce, Dubai Internet City',
+  'P.O. Box 61810',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Clarkford',
+  'EST-CF-011',
+  'LC-CF-2025-011',
+  'TL-CF-789011',
+  'info@clarkford.com',
+  '+971 4 234 5011',
+  'Clarkford Store, Dubai Mall',
+  'P.O. Box 61811',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Delcasa',
+  'EST-DC-012',
+  'LC-DC-2025-012',
+  'TL-DC-789012',
+  'info@delcasa.com',
+  '+971 4 234 5012',
+  'Delcasa Building, Dubai Investment Park',
+  'P.O. Box 61812',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Geepas Properties',
+  'EST-GPR-013',
+  'LC-GPR-2025-013',
+  'TL-GPR-789013',
+  'info@geepasproperties.com',
+  '+971 4 234 5013',
+  'Geepas Properties, Business Bay',
+  'P.O. Box 61813',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Day N Day',
+  'EST-DND-014',
+  'LC-DND-2025-014',
+  'TL-DND-789014',
+  'info@daynday.ae',
+  '+971 4 234 5014',
+  'Day N Day Store, Dubai Mall',
+  'P.O. Box 61814',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Kenjardene',
+  'EST-KJ-015',
+  'LC-KJ-2025-015',
+  'TL-KJ-789015',
+  'info@kenjardene.com',
+  '+971 4 234 5015',
+  'Kenjardene Store, Mall of Emirates',
+  'P.O. Box 61815',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Geepas Technologies',
+  'EST-GT-016',
+  'LC-GT-2025-016',
+  'TL-GT-789016',
+  'info@geepastech.com',
+  '+971 4 234 5016',
+  'Geepas Technologies, Dubai Silicon Oasis',
+  'P.O. Box 61816',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Jazp.com',
+  'EST-JZ-017',
+  'LC-JZ-2025-017',
+  'TL-JZ-789017',
+  'info@jazp.com',
+  '+971 4 234 5017',
+  'Jazp Office, Dubai Internet City',
+  'P.O. Box 61817',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Brandzone',
+  'EST-BZ-018',
+  'LC-BZ-2025-018',
+  'TL-BZ-789018',
+  'info@brandzone.ae',
+  '+971 4 234 5018',
+  'Brandzone Store, Dubai Mall',
+  'P.O. Box 61818',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Yes Mobile',
+  'EST-YM-019',
+  'LC-YM-2025-019',
+  'TL-YM-789019',
+  'info@yesmobile.ae',
+  '+971 4 234 5019',
+  'Yes Mobile Store, Dubai Mall',
+  'P.O. Box 61819',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Mark&Save',
+  'EST-MS-020',
+  'LC-MS-2025-020',
+  'TL-MS-789020',
+  'info@markandsave.ae',
+  '+971 4 234 5020',
+  'Mark&Save Store, Al Barsha',
+  'P.O. Box 61820',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Beauty World',
+  'EST-BW-021',
+  'LC-BW-2025-021',
+  'TL-BW-789021',
+  'info@beautyworld.ae',
+  '+971 4 234 5021',
+  'Beauty World Store, Dubai Mall',
+  'P.O. Box 61821',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Geetron',
+  'EST-GE-022',
+  'LC-GE-2025-022',
+  'TL-GE-789022',
+  'info@geetron.com',
+  '+971 4 234 5022',
+  'Geetron Building, Dubai Silicon Oasis',
+  'P.O. Box 61822',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Packwell',
+  'EST-PW-023',
+  'LC-PW-2025-023',
+  'TL-PW-789023',
+  'info@packwell.ae',
+  '+971 4 234 5023',
+  'Packwell Factory, Dubai Investment Park',
+  'P.O. Box 61823',
+  'Dubai',
+  'Dubai'
+),
+(
+  'TrendyMe',
+  'EST-TM-024',
+  'LC-TM-2025-024',
+  'TL-TM-789024',
+  'info@trendyme.ae',
+  '+971 4 234 5024',
+  'TrendyMe Store, Mall of Emirates',
+  'P.O. Box 61824',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Zeal',
+  'EST-ZL-025',
+  'LC-ZL-2025-025',
+  'TL-ZL-789025',
+  'info@zeal.ae',
+  '+971 4 234 5025',
+  'Zeal Store, Dubai Mall',
+  'P.O. Box 61825',
+  'Dubai',
+  'Dubai'
+),
+(
+  'Gala',
+  'EST-GL-026',
+  'LC-GL-2025-026',
+  'TL-GL-789026',
+  'info@gala.ae',
+  '+971 4 234 5026',
+  'Gala Supermarket, Al Quoz',
+  'P.O. Box 61826',
+  'Dubai',
+  'Dubai'
+);

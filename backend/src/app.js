@@ -9,6 +9,7 @@ const path = require('path');
 // Import routes
 const authRoutes = require('./routes/auth');
 const employeeRoutes = require('./routes/employees');
+const companyRoutes = require('./routes/companies');
 const documentRoutes = require('./routes/documents');
 const notificationRoutes = require('./routes/notifications');
 const workflowRoutes = require('./routes/workflow');
@@ -63,6 +64,7 @@ app.get('/health', (req, res) => {
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/employees', employeeRoutes);
+app.use('/api/companies', companyRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/workflow', workflowRoutes);

@@ -6,6 +6,24 @@ async function runMigrations() {
   console.log('🚀 Starting database migration...\n');
 
   try {
+    // Check if migrations have already been run
+    const checkTableQuery = `
+      SELECT EXISTS (
+        SELECT FROM information_schema.tables 
+        WHERE table_schema = 'public' 
+        AND table_name = 'users'
+      );
+    `;
+    
+    const result = await pool.query(checkTableQuery);
+    const tablesExist = result.rows[0].exists;
+
+    if (tablesExist) {
+      console.log('✅ Database tables already exist. Skipping migrations.\n');
+      console.log('✨ Database is ready to use!');
+      return;
+    }
+
     // Get all migration files
     const migrationsDir = path.join(__dirname, 'migrations');
     const migrationFiles = fs.readdirSync(migrationsDir)

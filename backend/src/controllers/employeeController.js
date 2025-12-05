@@ -1,6 +1,7 @@
 const { query, transaction } = require('../config/database');
 const { asyncHandler } = require('../middleware/errorHandler');
 const bcrypt = require('bcryptjs');
+const { sendWelcomeEmail } = require('../services/emailService');
 
 // @desc    Get all employees
 // @route   GET /api/employees
@@ -210,6 +211,9 @@ const createEmployee = asyncHandler(async (req, res) => {
     title, firstName, firstNameArabic, middleName, middleNameArabic,
     lastName, lastNameArabic, email, phone, gender, maritalStatus,
     qualification, companyName, establishmentCardNumber, laborContractNumber,
+    // HR Details
+    hrName, hrPhone, hrEmail, serviceType, submittedBy, submittedUserDesignation,
+    // Employment Details
     jobTitle, department, salary, visaType, startDate
   } = req.body;
 
@@ -245,14 +249,16 @@ const createEmployee = asyncHandler(async (req, res) => {
         user_id, title, first_name, first_name_arabic, middle_name, middle_name_arabic,
         last_name, last_name_arabic, email, phone, gender, marital_status,
         qualification, company_name, establishment_card_number, labor_contract_number,
-        job_title, department, salary, visa_type, start_date, current_stage, status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
+        hr_name, hr_phone, hr_email, service_type, submitted_by, submitted_user_designation,
+        job_title, department, salary, visa_type, start_date, current_stage, status, created_by
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30)
       RETURNING id`,
       [
         userId, title, firstName, firstNameArabic, middleName, middleNameArabic,
         lastName, lastNameArabic, email, phone, gender, maritalStatus,
         qualification, companyName, establishmentCardNumber, laborContractNumber,
-        jobTitle, department, salary, visaType, startDate, 'pre-arrival', 'pending-documents'
+        hrName, hrPhone, hrEmail, serviceType, submittedBy, submittedUserDesignation,
+        jobTitle, department, salary, visaType, startDate, 'pre-arrival', 'pending-documents', req.user.id
       ]
     );
 
@@ -288,6 +294,20 @@ const createEmployee = asyncHandler(async (req, res) => {
 
     return { employeeId, userId, password };
   });
+
+  // Send welcome email with credentials
+  try {
+    await sendWelcomeEmail({
+      email: email,
+      firstName: firstName,
+      lastName: lastName,
+      password: result.password
+    });
+    console.log(`✅ Welcome email sent to ${email}`);
+  } catch (emailError) {
+    console.error('⚠️ Failed to send welcome email:', emailError.message);
+    // Don't fail the request if email fails, just log it
+  }
 
   res.status(201).json({
     success: true,
@@ -326,6 +346,7 @@ const updateEmployee = asyncHandler(async (req, res) => {
     'email', 'phone', 'emergency_contact_name', 'emergency_contact', 'address',
     'gender', 'marital_status', 'qualification',
     'company_name', 'establishment_card_number', 'labor_contract_number',
+    'hr_name', 'hr_phone', 'hr_email', 'service_type', 'submitted_by', 'submitted_user_designation',
     'job_title', 'department', 'salary', 'visa_type', 'start_date',
     'current_stage', 'status'
   ];

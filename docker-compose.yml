@@ -1,0 +1,104 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: visa-portal-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: visa_portal
+    ports:
+      - "5234:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - visa-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: visa-portal-backend
+    restart: unless-stopped
+    ports:
+      - "5112:5000"
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      API_URL: http://localhost:5112
+      FRONTEND_URL: http://localhost:5111
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: visa_portal
+      DB_USER: postgres
+      DB_PASSWORD: password
+      JWT_SECRET: visa_portal_super_secret_jwt_key_2025_change_in_production
+      JWT_EXPIRES_IN: 1h
+      JWT_REFRESH_SECRET: visa_portal_super_secret_refresh_key_2025_change_in_production
+      JWT_REFRESH_EXPIRES_IN: 7d
+      UPLOAD_DIR: ./uploads
+      MAX_FILE_SIZE: 10485760
+      ALLOWED_FILE_TYPES: image/jpeg,image/png,image/jpg,application/pdf
+      EMAIL_HOST: smtp.gmail.com
+      EMAIL_PORT: 587
+      EMAIL_USER: cogniassist@gmail.com
+      EMAIL_PASSWORD: qbfrlipxxlomajub
+      EMAIL_FROM: noreply@visaportal.com
+      RATE_LIMIT_WINDOW_MS: 60000
+      RATE_LIMIT_MAX_REQUESTS: 10000
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - visa-network
+    command: >
+      sh -c "
+        echo 'Waiting for database...' &&
+        sleep 5 &&
+        echo 'Running migrations...' &&
+        npm run migrate &&
+        echo 'Seeding database...' &&
+        npm run seed &&
+        echo 'Starting backend server...' &&
+        npm run dev
+      "
+
+  # Frontend Application
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: visa-portal-frontend
+    restart: unless-stopped
+    ports:
+      - "5111:5173"
+    environment:
+      VITE_API_URL: http://localhost:5112/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - visa-network
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  visa-network:
+    driver: bridge

@@ -22,7 +22,7 @@ const {
 router.post('/pre-arrival/documents', authenticate, submitDocuments);
 router.put('/pre-arrival/review/:id', authenticate, isHR, reviewDocuments);
 router.post('/pre-arrival/diso/:id', authenticate, isHR, submitDISOInfo);
-router.post('/pre-arrival/entry-permit/:id', authenticate, isHR, generateEntryPermit);
+router.post('/pre-arrival/entry-permit/:id', authenticate, canAccessEmployee, generateEntryPermit);
 
 // In-Country Workflow
 router.post('/in-country/arrival/:id', authenticate, canAccessEmployee, updateArrival);
